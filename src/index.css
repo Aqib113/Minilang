@@ -1,0 +1,187 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+/*
+ * Theme palette — the single place to edit colours.
+ * Light theme values are provisional; change them here only (Monaco reads these variables too).
+ */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --chrome: #131720;
+  --surface: #181c24;
+  --panel: #1b2029;
+  --raised: #212733;
+  --border: #262c38;
+  --border-strong: #343c4c;
+  --fg: #d7dce5;
+  --fg-muted: #8a93a5;
+  --fg-faint: #5b6475;
+  --accent: #38bdf8;
+  --stack: #10b981;
+  --heap: #a78bfa;
+  --error: #f87171;
+  --warn: #fbbf24;
+
+  --exec-bg: #0f141c;
+  --exec-card: #121823;
+  --trace-bg: #0a0e14;
+
+  --syn-keyword: #c084fc;
+  --syn-type: #38bdf8;
+  --syn-function: #fbbf24;
+  --syn-string: #6ee7b7;
+  --syn-number: #fb923c;
+  --syn-comment: #5b6475;
+  --syn-operator: #94a3b8;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --chrome: #e9edf3;
+  --surface: #ffffff;
+  --panel: #f5f7fa;
+  --raised: #eaeef4;
+  --border: #d5dae3;
+  --border-strong: #b9c1cf;
+  --fg: #1f2633;
+  --fg-muted: #5b6577;
+  --fg-faint: #8a93a5;
+  --accent: #0284c7;
+  --stack: #059669;
+  --heap: #7c3aed;
+  --error: #dc2626;
+  --warn: #d97706;
+
+  --exec-bg: #eef1f6;
+  --exec-card: #f8fafc;
+  --trace-bg: #dfe5ee;
+
+  --syn-keyword: #9333ea;
+  --syn-type: #0284c7;
+  --syn-function: #b45309;
+  --syn-string: #047857;
+  --syn-number: #c2410c;
+  --syn-comment: #8a93a5;
+  --syn-operator: #475569;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-chrome: var(--chrome);
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-faint: var(--fg-faint);
+  --color-accent: var(--accent);
+  --color-stack: var(--stack);
+  --color-heap: var(--heap);
+  --color-error: var(--error);
+  --color-warn: var(--warn);
+  --color-exec: var(--exec-bg);
+  --color-card: var(--exec-card);
+  --color-trace: var(--trace-bg);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--chrome);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  font-variant-ligatures: none;
+  user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Monaco decorations: active execution line and error markers */
+.ml-active-line {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.ml-active-bar {
+  background: var(--accent);
+  width: 3px !important;
+  margin-left: 3px;
+}
+.ml-active-number {
+  color: var(--accent) !important;
+  font-weight: 600;
+}
+.ml-active-number::before {
+  content: "→ ";
+}
+.ml-error-line {
+  background: color-mix(in srgb, var(--error) 10%, transparent);
+}
+.ml-error-glyph::before {
+  content: "";
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: 5px 0 0 4px;
+  border-radius: 9999px;
+  background: var(--error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 25%, transparent);
+}
+
+@keyframes ml-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ml-fade-in {
+  animation: ml-fade-in 160ms ease-out;
+}
+
+/* Brief glow when a value was just updated */
+@keyframes ml-glow-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.45);
+  }
+}
+.ml-glow-pulse {
+  animation: ml-glow-pulse 1.4s ease-in-out 2;
+}
