@@ -1,21 +1,18 @@
-import { ArrowLeft, ArrowRight, RotateCcw, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { cn } from '../../lib/cn'
+import { usePlayback } from '../../state/usePlayback'
 import { useWorkspace } from '../../state/useWorkspace'
+import { SpeedControl } from '../layout/SpeedControl'
 
-interface PanelHeaderProps {
-  snapshot: number
-  stepTitle: string
-  isError: boolean
-  canBack?: boolean
-  canNext?: boolean
-  onBack?: () => void
-  onNext?: () => void
-  onReset?: () => void
-}
-
-export function PanelHeader({ snapshot, stepTitle, isError, canBack, canNext, onBack, onNext, onReset }: PanelHeaderProps) {
+export function PanelHeader() {
   const { toggleExecution } = useWorkspace()
-  const stepButton = 'flex items-center gap-1 rounded-md px-1.5 py-1 text-muted enabled:hover:text-fg disabled:opacity-40'
+  const { trace, snapshot, index, faultRevealed } = usePlayback()
+
+  const stepText = !trace
+    ? 'This file has no dry run yet.'
+    : snapshot
+      ? `Step ${index + 1}: ${snapshot.title}`
+      : 'Press Run or Next to begin the dry run'
 
   return (
     <header className="shrink-0 border-b border-line">
@@ -26,26 +23,11 @@ export function PanelHeader({ snapshot, stepTitle, isError, canBack, canNext, on
         </div>
 
         <span className="whitespace-nowrap rounded-md border border-accent/60 bg-accent/10 px-2.5 py-1 font-mono text-xs font-medium text-accent">
-          Snapshot {snapshot}
+          {snapshot ? `Snapshot ${index + 1}` : 'Ready'}
         </span>
 
-        <div className="flex items-center gap-0.5">
-          <div className="flex items-center rounded-lg border border-line-strong bg-card p-0.5 text-xs">
-            <button type="button" onClick={onBack} disabled={!canBack} className={stepButton}>
-              <ArrowLeft size={12} /> Back
-            </button>
-            <button
-              type="button"
-              onClick={onNext}
-              disabled={!canNext}
-              className="flex items-center gap-1 rounded-md bg-raised px-1.5 py-1 font-medium text-accent disabled:opacity-40"
-            >
-              Next <ArrowRight size={12} />
-            </button>
-            <button type="button" onClick={onReset} disabled={!canBack} className={stepButton}>
-              <RotateCcw size={11} /> Reset
-            </button>
-          </div>
+        <div className="flex items-center gap-1.5">
+          <SpeedControl />
           <button
             type="button"
             onClick={toggleExecution}
@@ -59,7 +41,7 @@ export function PanelHeader({ snapshot, stepTitle, isError, canBack, canNext, on
       </div>
 
       <div className="border-t border-line bg-card/60 px-5 py-2.5">
-        <p className={cn('text-[13px] font-medium', isError ? 'text-error' : 'text-accent')}>{stepTitle}</p>
+        <p className={cn('text-[13px] font-medium', faultRevealed ? 'text-error' : 'text-accent')}>{stepText}</p>
       </div>
     </header>
   )

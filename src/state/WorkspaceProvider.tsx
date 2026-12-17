@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import { SAMPLE_FILES } from '../data/sampleFiles'
+import { DEMO_FILE, EXAMPLE_FILES } from '../data/sampleFiles'
 import type { MiniFile } from '../types/files'
 import { WorkspaceContext, type MainView, type WorkspaceContextValue } from './workspaceContext'
 
@@ -9,8 +9,8 @@ print("x is", x);
 `
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
-  const [files, setFiles] = useState<MiniFile[]>(SAMPLE_FILES)
-  const [activeId, setActiveId] = useState(SAMPLE_FILES[0].id)
+  const [files, setFiles] = useState<MiniFile[]>([DEMO_FILE])
+  const [activeId, setActiveId] = useState(DEMO_FILE.id)
   const [view, setView] = useState<MainView>('workspace')
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [executionOpen, setExecutionOpen] = useState(true)
@@ -35,6 +35,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setSidebarOpen(true)
   }, [])
 
+  const openExample = useCallback((id: string) => {
+    const example = EXAMPLE_FILES.find((file) => file.id === id)
+    if (!example) return
+    setFiles((current) => (current.some((file) => file.id === id) ? current : [...current, example]))
+    setActiveId(id)
+    setView('workspace')
+  }, [])
+
   const toggleSidebar = useCallback(() => {
     setSidebarOpen((open) => !open)
     setView('workspace')
@@ -50,7 +58,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       selectFile,
       updateSource,
       newFile,
-      openExample: selectFile,
+      openExample,
       toggleSidebar,
       toggleExecution: () => {
         setExecutionOpen((open) => !open)
@@ -59,7 +67,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       openSettings: () => setView('settings'),
       closeSettings: () => setView('workspace'),
     }),
-    [files, activeId, view, sidebarOpen, executionOpen, selectFile, updateSource, newFile, toggleSidebar],
+    [files, activeId, view, sidebarOpen, executionOpen, selectFile, updateSource, newFile, openExample, toggleSidebar],
   )
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>

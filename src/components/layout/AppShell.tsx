@@ -1,6 +1,6 @@
 import { FileCode2 } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { getSnapshots } from '../../data/staticPreview'
+import { useRef } from 'react'
+import { usePlayback } from '../../state/usePlayback'
 import { useResizablePanel } from '../../state/useResizablePanel'
 import { useWorkspace } from '../../state/useWorkspace'
 import { CodeEditor } from '../editor/CodeEditor'
@@ -16,12 +16,7 @@ import { TitleBar } from './TitleBar'
 
 export function AppShell() {
   const { activeFile, view, sidebarOpen, executionOpen, updateSource } = useWorkspace()
-  const snapshots = getSnapshots(activeFile.id)
-  const [stepByFile, setStepByFile] = useState<Record<string, number>>({})
-  const lastStep = (snapshots?.length ?? 1) - 1
-  const step = Math.min(stepByFile[activeFile.id] ?? 0, lastStep)
-  const preview = snapshots?.[step]
-  const goTo = (next: number) => setStepByFile((current) => ({ ...current, [activeFile.id]: Math.max(0, Math.min(lastStep, next)) }))
+  const { snapshot, faultRevealed } = usePlayback()
   const mainRef = useRef<HTMLElement>(null)
   const panel = useResizablePanel(mainRef)
 
@@ -51,8 +46,8 @@ export function AppShell() {
                 <div className="min-h-0 flex-1">
                   <CodeEditor
                     file={activeFile}
-                    activeLine={preview?.line}
-                    error={preview?.error}
+                    activeLine={snapshot?.line}
+                    error={faultRevealed ? snapshot?.fault : undefined}
                     onChange={(source) => updateSource(activeFile.id, source)}
                   />
                 </div>
@@ -61,7 +56,7 @@ export function AppShell() {
                 <>
                   <PanelResizer width={panel.width} dragging={panel.dragging} {...panel.handleProps} />
                   <div className="shrink-0" style={{ width: panel.width }}>
-                    <ExecutionPanel preview={preview} onBack={() => goTo(step - 1)} onNext={() => goTo(step + 1)} onReset={() => goTo(0)} />
+                    <ExecutionPanel />
                   </div>
                 </>
               )}
@@ -70,7 +65,7 @@ export function AppShell() {
         )}
       </div>
 
-      <StatusBar errors={view === 'workspace' && preview?.error ? 1 : 0} />
+      <StatusBar errors={view === 'workspace' && faultRevealed ? 1 : 0} />
     </div>
   )
 }

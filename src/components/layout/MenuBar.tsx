@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { SAMPLE_FILES } from '../../data/sampleFiles'
+import { EXAMPLE_FILES } from '../../data/sampleFiles'
 import { cn } from '../../lib/cn'
+import { usePlayback } from '../../state/usePlayback'
 import { useWorkspace } from '../../state/useWorkspace'
 
 type MenuEntry =
@@ -15,6 +16,7 @@ interface MenuDefinition {
 
 export function MenuBar() {
   const { newFile, openExample, toggleSidebar, toggleExecution, openSettings } = useWorkspace()
+  const { playing, togglePlay, next, back, reset } = usePlayback()
   const [openMenu, setOpenMenu] = useState<string | null>(null)
   const barRef = useRef<HTMLDivElement>(null)
 
@@ -32,7 +34,7 @@ export function MenuBar() {
     }
   }, [openMenu])
 
-  // Run and Edit entries stay inert until playback is wired up in Stage 2.
+  // Edit and Help entries are placeholders for now.
   const menus: MenuDefinition[] = [
     {
       label: 'File',
@@ -40,7 +42,7 @@ export function MenuBar() {
         { type: 'item', label: 'New .mini File', shortcut: 'Ctrl+N', onSelect: newFile },
         { type: 'divider' },
         { type: 'heading', label: 'Open Beginner Example' },
-        ...SAMPLE_FILES.map<MenuEntry>((file) => ({
+        ...EXAMPLE_FILES.map<MenuEntry>((file) => ({
           type: 'item',
           label: file.name,
           onSelect: () => openExample(file.id),
@@ -57,11 +59,11 @@ export function MenuBar() {
     {
       label: 'Run',
       entries: [
-        { type: 'item', label: 'Run / Pause', shortcut: 'F5' },
-        { type: 'item', label: 'Step Next', shortcut: 'F10' },
-        { type: 'item', label: 'Step Back', shortcut: 'Shift+F10' },
+        { type: 'item', label: playing ? 'Pause' : 'Run', shortcut: 'F5', onSelect: togglePlay },
+        { type: 'item', label: 'Step Next', shortcut: 'F10', onSelect: next },
+        { type: 'item', label: 'Step Back', shortcut: 'Shift+F10', onSelect: back },
         { type: 'divider' },
-        { type: 'item', label: 'Reset' },
+        { type: 'item', label: 'Reset', onSelect: reset },
       ],
     },
     {
